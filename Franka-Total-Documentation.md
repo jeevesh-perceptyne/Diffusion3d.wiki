@@ -104,12 +104,16 @@ Install required dependencies:
 ```bash
 pip install draccus pyrealsense2 franky-control
 ```
-
 - Run `inference_node.py` directly on your local machine
-- To run inference using a remote machine;
+- To run inference using a remote machine;(**Real-time**)
     - Make sure you pass / provide correct(same) port on both sides.
     - Run `inference_server.py` on remote where the inference happens from the obtained obs and action is returned.
     - Run `inference_client.py` on local machine that is physically connected to cameras and robot. It will send the required obs to the remote machine.
+- To run inference **offline**:
+    - Collect the data similarly while training.
+    - Convert to pcds if needed by using `convert_dataset_to_pcd.py`
+    - Run `inference_test.py` to load the model and forward pass all the collected data by providing `--dataset_path` (single episode)
+    - After saving the actions by model(above step does it) tranfer it to pc connected to robot physically and run `inference_test_client.py`that sends the actions to robot after doing smoothing.
 
 ---
 
