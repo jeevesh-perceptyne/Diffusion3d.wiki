@@ -95,7 +95,6 @@ Now to train:
 ---
 
 ## 🙎‍♂️Inference guide
-
 > Install everything neccessary for training similar to above.
 > 
 
@@ -104,17 +103,49 @@ Install required dependencies:
 ```bash
 pip install draccus pyrealsense2 franky-control
 ```
+
+> If you have your model on s3 bucket, specify by using *—s3_bucket* to download it from speified path. If you have it locally , pass *None*
+> 
 - Run `inference_node.py` directly on your local machine
 - To run inference using a remote machine;(**Real-time**)
     - Make sure you pass / provide correct(same) port on both sides.
     - Run `inference_server.py` on remote where the inference happens from the obtained obs and action is returned.
+        
+        ```bash
+        cd 3D-Diffusion-Policy
+        python3 inference_server.py  --config_path diffusion_policy_3d/config/dp3.yaml
+        ```
+        
     - Run `inference_client.py` on local machine that is physically connected to cameras and robot. It will send the required obs to the remote machine.
+        
+        ```bash
+        cd 3D-Diffusion-Policy
+        python3 inference_client.py --cameras_config_path ../cameras.json --server_ip 192.168.3.20
+        ```
+        
 - To run inference **offline**:
     - Collect the data similarly while training.
-    - Convert to pcds if needed by using `convert_dataset_to_pcd.py`
-    - Run `inference_test.py` to load the model and forward pass all the collected data by providing `--dataset_path` (single episode)
-    - After saving the actions by model(above step does it) tranfer it to pc connected to robot physically and run `inference_test_client.py`that sends the actions to robot after doing smoothing.
+        
+        ```bash
+        ros2 launch franka_fr3_arm_controllers franka_fr3_arm_controllers.launch.py robot_ip:=172.16.0.2 arm_id:=fr3 namespace:=prrobo  load_gripper:=true
+        ros2 launch franka_gello_state_publisher main.launch.py
+        ros2 run frankapy_record franka_record_data --ros-args -p resume:=true --ros-args -p reset:=true
+        ```
+        
+    - Convert to pcds by using `convert_dataset_to_pcd.py`(runs on threads but still takes time)
 
+      ```bash
+      python3 convert_dataset_to_pcd.py --workspace_bounds -0.1 0.8 -0.35 0.3 -0.1 0.8 --dataset_path test_recordings/
+      ```
+
+    - Run `inference_test.py` to load the model and forward pass all the collected data by providing `--dataset_path` (single episode)
+        
+        ```bash
+        cd 3D-Diffusion-Policy
+        python3 inference_test.py --config_path diffusion_policy_3d/config/dp3.yaml --latest
+        ```
+        
+    - After saving the actions by model(above step does it) tranfer it to pc connected to robot physically and run `inference_test_client.py`that sends the actions to robot after doing smoothing.
 ---
 
 ## 🧑‍🔧**Changes Made from original code:**
