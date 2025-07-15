@@ -94,7 +94,9 @@ Now to train:
 
 ---
 
+
 ## 🙎‍♂️Inference guide
+
 > Install everything neccessary for training similar to above.
 > 
 
@@ -106,10 +108,10 @@ pip install draccus pyrealsense2 franky-control
 
 > If you have your model on s3 bucket, specify by using *—s3_bucket* to download it from speified path. If you have it locally , pass *None*
 > 
-- Run `inference_node.py` directly on your local machine
+- Run `inference_node.py` directly on your local machine (not fully developed)
 - To run inference using a remote machine;(**Real-time**)
     - Make sure you pass / provide correct(same) port on both sides.
-    - Run `inference_server.py` on remote where the inference happens from the obtained obs and action is returned.
+    - Run `inference_server.py` on remote where the model inference happens from the obtained obs and action is returned.
         
         ```bash
         cd 3D-Diffusion-Policy
@@ -132,12 +134,12 @@ pip install draccus pyrealsense2 franky-control
         ros2 run frankapy_record franka_record_data --ros-args -p resume:=true --ros-args -p reset:=true
         ```
         
-    - Convert to pcds by using `convert_dataset_to_pcd.py`(runs on threads but still takes time)
-
-      ```bash
-      python3 convert_dataset_to_pcd.py --workspace_bounds -0.1 0.8 -0.35 0.3 -0.1 0.8 --dataset_path test_recordings/
-      ```
-
+    - Convert to pcds if needed by using `convert_dataset_to_pcd.py`
+        
+        ```bash
+        python3 convert_dataset_to_pcd.py --workspace_bounds -0.1 0.8 -0.35 0.3 -0.1 0.8 --dataset_path test_recordings/
+        ```
+        
     - Run `inference_test.py` to load the model and forward pass all the collected data by providing `--dataset_path` (single episode)
         
         ```bash
@@ -145,7 +147,13 @@ pip install draccus pyrealsense2 franky-control
         python3 inference_test.py --config_path diffusion_policy_3d/config/dp3.yaml --latest
         ```
         
+        - writes output actions to a .npy file
     - After saving the actions by model(above step does it) tranfer it to pc connected to robot physically and run `inference_test_client.py`that sends the actions to robot after doing smoothing.
+        - change `actions_path` variable to above saved .npy file and run:
+       ```bash
+       cd 3D-Diffusion-Policy
+       python3 inference_test_client.py
+       ```
 ---
 
 ## 🧑‍🔧**Changes Made from original code:**
