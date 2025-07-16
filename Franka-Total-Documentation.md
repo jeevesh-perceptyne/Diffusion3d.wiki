@@ -37,6 +37,13 @@ python3 imitate_episodes.py \
 
 ## 🙎‍♂️Inference guide
 
+1. Download the model/make sure it is in the target device(add it to `GELLO/franka_ws/franka_models_testing/`
+2. Carefully configure the `FrankaInference Node` for any mismatches.
+3. Launch the `franka_fr3_controllers` and also run `franka_inference`.
+    ```bash
+    ros2 launch franka_fr3_arm_controllers franka_fr3_arm_controllers.launch.py robot_ip:=172.16.0.2 arm_id:=fr3 namespace:=prrobo  load_gripper:=true
+    ros2 run franka_models_testing franka_inference_node.py
+    ```
 ---
 
 ## 🧑‍🔧**Changes Made from Original Codebase:**
